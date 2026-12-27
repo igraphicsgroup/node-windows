@@ -1,34 +1,39 @@
-# Update (2/20/18)
-
-[Gitter](https://gitter.im/coreybutler/node-windows)
-
-## NOTICE: Additional Maintainers Wanted
-
-I (Corey) am having a hard time keeping up with this project and am seeking additional maintainers. I've put alot of thought into a new version, but very little time to implement anything. In the meantime, the project continues to get a number of good PR's that need review, but I haven't had enough time to review them. The key to being a maintainer on this project is making sure fixes/features are supported across mac/linux as well... if you're interested in helping support one or more platforms, please ping me directly on gitter.
-
-A number of issues that have been lingering since 2015 have finally been resolved, including .NET 4+ support.
-
-The number of issues between this project and it's sister projects ([node-mac](https://github.com/coreybutler/node-mac) & [node-linux](https://github.com/coreybutler/node-linux)) are accruing at a rate that deserves more attention than I can provide on my own. I'm actively looking for maintainers to help run this project. Please get in touch via gitter if you're interested.
-
-![NPM version](https://badge.fury.io/js/node-windows.png)
-![NGN Dependencies](https://david-dm.org/coreybutler/node-windows.png)
-![Build](https://api.travis-ci.org/coreybutler/node-windows.png)
-
-Follow the author on [G+](https://plus.google.com/u/1/111169756342687497578?rel=author)
-or [Twitter (@goldglovecb)](http://twitter.com/goldglovecb).
-
-This README provides a pretty good overview of what node-windows has to offer, but better
-documentation is now available at the [node-windows documentation portal](http://coreybutler.github.io/node-windows).
-
 # node-windows
 
-  This is a standalone module, originally designed for internal use in [NGN](http://github.com/thinkfirst/NGN).
-  However; it is capable of providing the same features for Node.JS scripts
-  independently of NGN.
+![NPM version](https://img.shields.io/npm/v/node-windows?label=node-windows&logo=npm&style=for-the-badge)
+![NGN Dependencies](https://img.shields.io/librariesio/release/npm/node-windows?style=for-the-badge)
 
-  For alternative versions, see [node-mac](http://github.com/coreybutler/node-mac)
-  and [node-linux](http://github.com/coreybutler/node-linux)
+ This library can be used to install/start/stop/uninstall Node scripts as Windows background services for **production** environments. This is not a tool for developing applications, it is a tool for releasing them. This tool generates an executable that will run your app with whichever version of Node.js is installed on the computer.
 
+  See [node-mac](http://github.com/coreybutler/node-mac) and [node-linux](http://github.com/coreybutler/node-linux) if you need to support those operating systems.
+    
+[Tweet me (@goldglovecb)](http://twitter.com/goldglovecb) if you need me.
+
+## Sponsors
+<br/>
+<div>
+  <table cellpadding="5" cellspacing="0" border="0">
+    <tr>
+      <td><a href="https://metadoc.io"><img src="https://github.com/coreybutler/staticassets/raw/master/sponsors/metadoclogobig.png" width="200px"/></a></td>
+      <td><a href="https://enabledb.com"><img src="https://github.com/coreybutler/staticassets/raw/master/images/logos/logo_enabledb_w_text.png" width="200px"/></a></td>
+      <td><a href="https://butlerlogic.com"><img src="https://github.com/coreybutler/staticassets/raw/master/sponsors/butlerlogic_logo.png" width="200px"/></a></td>
+      <td width="25%" align="center"><a href="https://github.com/microsoft"><img src="https://user-images.githubusercontent.com/770982/195955265-5c3dca78-7140-4ec6-b05a-f308518643ee.png" height="30px"/></a></td>
+    </tr>
+    <tr>
+      <td colspan="4" align="center">
+        <a href="https://github.com/sponsors/coreybutler"><img src="https://img.shields.io/github/sponsors/coreybutler?label=Individual%20Sponsors&logo=github&style=social"/></a>
+        &nbsp;<a href="https://github.com/sponsors/coreybutler"><img src="https://img.shields.io/badge/-Become%20a%20Sponsor-yellow"/></a>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="4" align="center">
+        <img src="https://github.blog/wp-content/uploads/2020/09/github-stars-logo_Color.png" width="50"/><br/>
+        <b>Can't sponsor?</b><br/>Consider <a href="https://stars.github.com/nominate/" target="_blank">nominating @coreybutler for a Github star</a>.
+      </td>
+    </tr>
+  </table>
+</div>
+<br/>
 
 ## Overview
 
@@ -88,6 +93,8 @@ var svc = new Service({
     '--harmony',
     '--max_old_space_size=4096'
   ]
+  //, workingDirectory: '...'
+  //, allowServiceLogon: true
 });
 
 // Listen for the "install" event, which indicates the
@@ -111,6 +118,7 @@ The `Service` object emits the following events:
 - _alreadyinstalled_ - Fired if the script is already known to be a service.
 - _invalidinstallation_ - Fired if an installation is detected but missing required files.
 - _uninstall_ - Fired when an uninstallation is complete.
+- _alreadyuninstalled_ - Fired when an uninstall is requested and no installation exists.
 - _start_ - Fired when the new service is started.
 - _stop_ - Fired when the service is stopped.
 - _error_ - Fired in some instances when an error occurs.
@@ -122,6 +130,20 @@ Services created by node-windows are similar to most other services running on W
 They can be started/stopped from the windows service utility, via `NET START` or `NET STOP` commands,
 or even managed using the <a href="http://technet.microsoft.com/en-us/library/dd228922(v=ws.10).aspx">sc</a>
 utility.
+
+### Command-line Options
+
+It may be desired to specify command-line switches to your script. You can do this by setting the `scriptOptions` within the service config:
+
+```js
+var svc = new Service({
+  name:'Hello World',
+  description: 'The nodejs.org example web server.',
+  script: 'C:\\path\\to\\helloworld.js',
+  scriptOptions: '-c C:\\path\\to\\somewhere\\special -i'
+});
+```
+
 
 ### Environment Variables
 
@@ -157,6 +179,20 @@ var svc = new Service({
 ```
 
 
+### Node Executable Path
+
+There are times when you may want to specify a specific `node` executable to use to run your script. You can do this by setting the `execPath` in the service config, as shown below:
+
+```js
+var svc = new Service({
+  name:'Hello World',
+  description: 'The nodejs.org example web server.',
+  script: 'C:\\path\\to\\helloworld.js',
+  execPath: 'C:\\path\\to\\specific\\node.exe'
+});
+```
+
+
 ### User Account Attributes
 
 If you need to specify a specific user or particular credentials to manage a service, the following
@@ -174,18 +210,21 @@ var Service = require('node-windows').Service;
 // Create a new service object
 var svc = new Service({
   name:'Hello World',
-  script: require('path').join(__dirname,'helloworld.js')
+  script: require('path').join(__dirname,'helloworld.js'),
+  //, allowServiceLogon: true 
 });
 
-svc.user.domain = 'mydomain.local';
-svc.user.account = 'username';
-svc.user.password = 'password';
+svc.logOnAs.domain = 'mydomain.local';
+svc.logOnAs.account = 'username';
+svc.logOnAs.password = 'password';
 ...
 ```
 
 Both the account and password must be explicitly defined if you want the service module to
 run commands as a specific user. By default, it will run using the user account that launched
 the process (i.e. who launched `node app.js`).
+
+If you want to instruct winsw to allow service account logins, specify `allowServiceLogon: true`. This is disabled by default since some users have experienced issues running this without service logons.
 
 The other attribute is `sudo`. This attribute has a single property called `password`. By supplying
 this, the service module will attempt to run commands using the user account that launched the
@@ -204,6 +243,19 @@ var svc = new Service({
 
 svc.sudo.password = 'password';
 ...
+```
+
+### Depending on other services
+
+The service can also be made dependant on other Windows services.
+
+```js
+var svc = new Service({
+  name:'Hello World',
+  description: 'The nodejs.org example web server.',
+  script: 'C:\\path\\to\\helloworld.js',
+  dependsOn: ["serviceA"]
+});
 ```
 
 ### Cleaning Up: Uninstall a Service
@@ -307,7 +359,7 @@ the node-windows Event Logging.
 # Event Logging
 
 New as of `v0.1.0` is a _non-C++_ based event logging utility. This utility can write to the event log,
-making your logs visible from the Event Viewer.
+making your logs visible from the Event Viewer. It uses [eventcreate](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/eventcreate) under the hood.
 
 To create a logger:
 
@@ -337,8 +389,10 @@ arguments, including a _code_ and _callback_. By default, the event code is `100
 To provide a custom event code with a log message and write that message to the console, the following code could
 be used:
 
+> **Notice:** It appears [eventcreate](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/eventcreate) only supports custom ID's <=1000.
+
 ```js
-log.info('Something different happened!', 1002, function(){
+log.info('Something different happened!', 700, function(){
   console.log('Something different happened!');
 });
 ```
@@ -351,6 +405,17 @@ var EventLogger = require('node-windows').EventLogger;
 var log = new EventLogger({
   source: 'My Event Log',
   eventLog: 'SYSTEM'
+});
+```
+
+Warning event logs that are produced by the wrapper can be suppressed by disabling it when creating the service.
+Warning logs are enabled by default.
+
+```js
+var svc = new Service({
+  name:'Hello World',
+  description: 'The nodejs.org example web server.',
+  disableWarningLogs: true,
 });
 ```
 
@@ -456,7 +521,7 @@ output on a Windows 8 computer.
 }]
 ```
 
-The regualar (non-verbose) output typically provides the `ImageName`,`PID`,`SessionName`,
+The regular (non-verbose) output typically provides the `ImageName`,`PID`,`SessionName`,
 `Session#`, `MemUsage`, and `CPUTime`.
 
 ## kill
